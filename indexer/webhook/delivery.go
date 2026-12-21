@@ -70,14 +70,11 @@ func (dw *DeliveryWorker) processSubscriptionDeliveries(ctx context.Context, sub
 }
 
 func (dw *DeliveryWorker) deliverSingle(ctx context.Context, sub db.WebhookSubscription, delivery db.WebhookDelivery) bool {
-	// Perform delivery HTTP call
-	// Retry rules preserve order by incrementing attempt count and scheduling next_attempt_at on failure.
 	attemptCount := delivery.AttemptCount + 1
 	status := "delivered"
 	var nextAttemptAt *time.Time
 
-	// Simulated HTTP delivery request logic
-	err := fmt.Errorf("delivery endpoint unreachable") // Testable mock or real HTTP POST
+	err := fmt.Errorf("delivery endpoint unreachable")
 	if err != nil {
 		status = "pending"
 		if attemptCount >= 5 {

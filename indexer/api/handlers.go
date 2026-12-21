@@ -152,13 +152,17 @@ func httpErrorf(status int, format string, args ...interface{}) *httpError {
 // never reach the response body — operators correlate via the request ID and
 // the log entry instead.
 func internalError(w http.ResponseWriter, r *http.Request, msg string, err error) {
+	reqID := middleware.GetReqID(r.Context())
 	slog.ErrorContext(r.Context(), msg,
 		"error", err,
-		"request_id", middleware.GetReqID(r.Context()),
+		"request_id", reqID,
 		"method", r.Method,
 		"path", r.URL.Path,
 	)
-	http.Error(w, msg+" (request id: "+middleware.GetReqID(r.Context())+")", http.StatusInternalServerError)
+	writeJSON(w, http.StatusInternalServerError, map[string]interface{}{
+		"error":      msg,
+		"request_id": reqID,
+	})
 }
 
 // writeHTTPError serves err as a JSON error response containing the error message
