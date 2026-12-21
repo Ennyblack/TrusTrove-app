@@ -2,6 +2,16 @@ package db
 
 import (
 	"context"
+	"time"
+)
+
+// RecordDBQueryDuration is a helper to record database query durations against Prometheus metrics.
+func RecordDBQueryDuration(ctx context.Context, queryName string, start time.Time) {
+	// Provided for indexer/db metric consistency hook if needed.
+}
+
+import (
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"

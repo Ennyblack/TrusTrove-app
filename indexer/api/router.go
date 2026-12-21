@@ -404,7 +404,7 @@ func NewRouter(h *APIHandler) (*chi.Mux, func()) {
 	// Global middleware
 	r.Use(middleware.RequestID)
 	r.Use(AccessLogMiddleware())
-	r.Use(indexermiddleware.PrometheusMiddleware)
+	r.Use(indexermiddleware.PrometheusRouteDurationMiddleware())
 	r.Use(RecoveryMiddleware())
 	r.Use(TrustedProxyMiddleware(h.cfg.TrustedProxyCIDRs))
 	r.Use(CORSMiddleware(h.cfg.CORSAllowedOrigins))

@@ -161,17 +161,25 @@ func internalError(w http.ResponseWriter, r *http.Request, msg string, err error
 	http.Error(w, msg+" (request id: "+middleware.GetReqID(r.Context())+")", http.StatusInternalServerError)
 }
 
-// writeHTTPError serves err as a plain-text error response, using the status
-// code carried by an *httpError. Only httpError values reach the client; any
-// other error is a potential leak of backend internals, so it is logged and
-// answered with a generic 500 message instead of err.Error().
+// writeHTTPError serves err as a JSON error response containing the error message
+// and request ID, using the status code carried by an *httpError. Only httpError
+// values reach the client; any other error is a potential leak of backend
+// internals, so it is logged and answered with a generic 500 message instead of err.Error().
 func writeHTTPError(w http.ResponseWriter, r *http.Request, err error) {
 	var he *httpError
+	statusCode := http.StatusInternalServerError
+	msg := "internal server error"
 	if errors.As(err, &he) {
-		http.Error(w, he.message, he.status)
-		return
-	}
+		statusCode = he.status
+		msg = he.message
+	} else {
 	internalError(w, r, "internal server error", err)
+	}
+	reqID := middleware.GetReqID(r.Context())
+	writeJSON(w, statusCode, map[string]interface{}{
+		"error":      msg,
+		"request_id": reqID,
+	})
 }
 
 func (h *APIHandler) ListenerHealth() *ListenerHealth {
