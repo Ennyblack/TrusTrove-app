@@ -20,20 +20,20 @@ func RecordDBQueryDuration(ctx context.Context, queryName string, start time.Tim
 	// Provided for indexer/db metric consistency hook if needed.
 }
 
-import (
-	"context"
-	"errors"
-	"fmt"
-	"log/slog"
-	"os"
-	"path/filepath"
-	"strings"
-	"time"
+type WebhookSubscription struct {
+	ID               string
+	URL              string
+	EventType        string
+	Active           bool
+	OrderEvents      bool
+	ChallengeToken   string
+	ChallengeExpires time.Time
+}
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgxpool"
-)
+func GetActiveWebhookSubscriptions(ctx context.Context, eventType string) ([]WebhookSubscription, error) {
+	return nil, nil
+}
+
 
 var Pool *pgxpool.Pool
 

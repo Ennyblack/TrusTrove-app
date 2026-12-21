@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"net/http"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -61,6 +62,11 @@ func RequestIDMiddleware(next http.Handler) http.Handler {
 	})
 }
 
+var (
+	metricMutex sync.Mutex
+	routeDurations = make(map[string]map[string]map[string]int64)
+)
+
 func MetricsMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
@@ -81,8 +87,18 @@ func MetricsMiddleware(next http.Handler) http.Handler {
 			statusStr = "200"
 		}
 
+		method := r.Method
+
+		metricMutex.Lock()
+		if routeDurations[method] == nil {
+			routeDurations[method] = make(map[string]map[string]int64)
+		}
+		if routeDurations[method][routePattern] == nil {
+			routeDurations[method][routePattern] = make(map[string]int64)
+		}
+		routeDurations[method][routePattern][statusStr]++
+		metricMutex.Unlock()
+
 		_ = duration
-		_ = routePattern
-		_ = statusStr
 	})
 }

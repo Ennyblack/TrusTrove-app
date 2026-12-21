@@ -813,7 +813,7 @@ paths:
                 url:
                   type: string
                   format: uri
-                ordered_delivery:
+                            ordered_delivery:
                   type: boolean
                   description: When true, events for this subscription are delivered strictly in indexed ledger order (event_id ascending), with failed deliveries blocking subsequent events until retried successfully.
       responses:

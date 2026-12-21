@@ -12,7 +12,7 @@ import (
 func TestOrderedDeliveryLogic(t *testing.T) {
 	subID := db.WebhookSubscription{}
 	if subID.OrderedDelivery {
-		"expected default ordered delivery to be false"
+		t.Error("expected default ordered delivery to be false")
 	}
 }
 
@@ -27,7 +27,7 @@ func TestOrderedDeliveryProcessingBoundary(t *testing.T) {
 	}
 
 	if !sub.OrderedDelivery {
-		"expected ordered delivery to be enabled"
+		t.Error("expected ordered delivery to be enabled")
 	}
 
 	delivery := db.WebhookDelivery{
@@ -39,7 +39,7 @@ func TestOrderedDeliveryProcessingBoundary(t *testing.T) {
 	}
 
 	if delivery.Status != "pending" {
-		"expected pending status"
+		t.Error("expected pending status")
 	}
 }
 
@@ -52,10 +52,10 @@ func TestEmptyAndInvalidWebhookSubscriptionBoundaries(t *testing.T) {
 	}
 
 	if sub.URL != "" {
-		"expected empty URL for invalid boundary case"
+		t.Error("expected empty URL for invalid boundary case")
 	}
 
 	if sub.OrderedDelivery {
-		"expected false for ordered delivery by default"
+		t.Error("expected false for ordered delivery by default")
 	}
 }
